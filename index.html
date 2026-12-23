@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f3d9b8">
+<title>北京行程</title>
+<style>
+  /* 北京：宮牆紅、琉璃瓦金、天壇祈年殿與長城剪影 */
+  :root { --sky1:#f3d9b8; --sky2:#fbf3e6; --card:rgba(255,253,249,.88); --ink:#3a211b; --mute:#7d6256; --line:rgba(110,40,25,.15);
+          --accent:#a3271d; --today:rgba(253,232,186,.95); --glass:rgba(255,249,240,.9); }
+  * { box-sizing: border-box; }
+  html { background:linear-gradient(var(--sky1), var(--sky2)) fixed; min-height:100%; }
+  body { margin:0; min-height:100vh; font:16px/1.6 system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; color:var(--ink); padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+  body::before { content:""; position:fixed; inset:auto 0 0 0; height:38vh; z-index:-1; pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='xMidYMax slice'%3E%3Cpath d='M0 230 L160 150 L290 205 L430 130 L600 215 L790 120 L960 200 L1090 140 L1200 190 V300 H0Z' fill='%23e0a86a' fill-opacity='.45'/%3E%3Cg fill='%23a3271d' fill-opacity='.4'%3E%3Cpath d='M596 92h8v14h-8zM600 104 L655 140 H545Z M562 140h76v16h-76z M600 146 L678 180 H522Z M548 180h104v16h-104z M600 184 L704 222 H496Z M530 222h140v34h-140z M490 256h220v12H490z M465 268h270v12H465z M440 280h320v20H440z'/%3E%3C/g%3E%3C/svg%3E") bottom/cover no-repeat; }
+
+  .wrap { max-width:720px; margin:0 auto; padding:0 16px; }
+  header { position:sticky; top:0; z-index:1; padding:14px 16px 10px; background:var(--glass); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+  h1 { margin:0 0 8px; font:600 22px/1.3 "Noto Serif TC", "Songti TC", serif; letter-spacing:.06em; }
+  #chips { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  #chips:empty { display:none; }
+  #chips a { flex:none; padding:4px 12px; border-radius:999px; background:var(--card); border:1px solid var(--line); color:var(--ink); text-decoration:none; font-size:14px; }
+  #chips a.today { background:var(--accent); border-color:var(--accent); color:#fff; }
+  #status { color:var(--mute); font-size:12px; }
+  section { background:var(--card); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.55);
+    border-radius:16px; padding:16px 18px; margin:14px 0; scroll-margin-top:110px; box-shadow:0 6px 24px rgba(110,40,25,.1); }
+  section.today { background:var(--today); border-color:var(--accent); }
+  section.today h2::after { content:"今天"; margin-left:8px; padding:1px 8px; border-radius:999px; background:var(--accent); color:#fff; font:600 12px/1.6 system-ui, sans-serif; vertical-align:middle; }
+  h2 { margin:0 0 2px; font:600 19px/1.4 "Noto Serif TC", "Songti TC", serif; }
+  h3 { margin:18px 0 6px; font-size:15px; color:var(--accent); }
+  h3:first-child { margin-top:0; }
+  .stay { color:var(--mute); font-size:14px; margin-bottom:8px; }
+  dt { font-weight:600; font-size:12px; letter-spacing:.08em; color:var(--accent); margin-top:10px; }
+  dd { margin:2px 0 0; white-space:pre-line; overflow-wrap:anywhere; }
+  a { color:var(--accent); }
+  p.note { margin:6px 0; white-space:pre-line; overflow-wrap:anywhere; color:var(--mute); font-size:14px; }
+  .vers { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 4px; }
+  .vers button { font:inherit; font-size:13px; padding:4px 12px; border-radius:999px; border:1px solid var(--accent); background:transparent; color:var(--accent); cursor:pointer; }
+  .vers button.on { background:var(--accent); color:#fff; }
+  ol.tl { list-style:none; margin:10px 0 4px; padding:0; }
+  ol.tl li { display:grid; grid-template-columns:4.6em 1fr; gap:10px; }
+  ol.tl time { font-size:13px; font-weight:600; color:var(--accent); font-variant-numeric:tabular-nums; padding-top:2px; overflow-wrap:anywhere; }
+  ol.tl .body { position:relative; border-left:2px solid rgba(163,39,29,.25); padding:0 0 14px 14px; }
+  ol.tl li:last-child .body { border-left-color:transparent; }
+  ol.tl .body::before { content:""; position:absolute; left:-6px; top:6px; width:10px; height:10px; border-radius:50%; background:#fff; border:2px solid var(--accent); }
+  ol.tl .where { font-weight:600; }
+  ol.tl .dur { font-size:13px; color:var(--mute); }
+  ol.tl .tip { white-space:pre-line; font-size:13px; margin-top:2px; overflow-wrap:anywhere; }
+  .badge { display:inline-block; margin-left:6px; padding:0 7px; border-radius:999px; font:600 11px/1.7 system-ui, sans-serif; background:var(--mute); color:#fff; vertical-align:1px; }
+  .badge.hard { background:var(--accent); }
+  .amap { display:inline-block; margin-top:4px; padding:2px 10px; border:1px solid var(--accent); border-radius:999px; font-size:13px; text-decoration:none; }
+  .cards { display:grid; gap:8px; margin:4px 0 8px; }
+  .card { background:rgba(255,255,255,.65); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .card.total { background:var(--today); border-color:var(--accent); }
+  .card .ttl { font-weight:600; font-size:16px; margin-bottom:4px; }
+  dl.kv { display:grid; grid-template-columns:max-content 1fr; gap:2px 12px; margin:0; }
+  dl.kv dt { margin:0; font-weight:400; letter-spacing:0; font-size:13px; color:var(--mute); }
+  dl.kv dd { margin:0; font-size:15px; font-variant-numeric:tabular-nums; }
+  p.note b { color:var(--ink); }
+  #tabs { position:fixed; bottom:0; left:0; right:0; display:flex; background:var(--glass); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
+  #tabs a { flex:1; text-align:center; padding:14px 0; color:var(--mute); text-decoration:none; font-size:15px; }
+  #tabs a.on { color:var(--accent); font-weight:600; box-shadow:inset 0 2px 0 var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap" style="padding:0"><h1>北京 2/26 – 3/3</h1>
+  <nav id="chips"></nav>
+  <div id="status">載入中…</div></div>
+</header>
+<main class="wrap" id="view"></main>
+<nav id="tabs"></nav>
+<script>
+// 換成 Apps Script 部署後拿到的網址
+const API = 'https://script.google.com/macros/s/AKfycby6QS0y6TbG_OHY94NAUvILHG0fMncMIqVlf2PXVoWdMK6shJAYqOO7fg3yi4c-yd1d/exec';
+const DAY = /^\d{1,2}-\d{1,2}$/;       // 每日分頁名稱：12-25、1-4…
+const HIDE = ['行程表'];               // 內容與每日分頁重複，不另開頁
+const DAY_SKIP = ['日期', '住宿', '人數']; // 已顯示在卡片標題
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
+// 文字轉節點，網址變成可點連結（用 textContent，不吃 HTML）
+const linkify = s => s.split(/(https?:\/\/\S+)/).map((p, i) => {
+  if (i % 2 === 0) return p;
+  const a = el('a', '', p); a.href = p; a.target = '_blank'; a.rel = 'noopener'; return a;
+});
+const trim = rows => rows.map(r => { r = [...r]; while (r.length && !r.at(-1).trim()) r.pop(); return r; }).filter(r => r.length);
+
+let data, tabs;
+
+// 行程文字 → 高德地圖搜尋字（簡體）。Google 地圖在中國打不開，位置也會偏移。
+// 由上往下先中先用；沒對到的列照樣顯示，只是沒有地圖按鈕，新地點加一行即可。
+const PLACES = [
+  ['首都機場', '北京首都国际机场'], ['PEK，', '北京首都国际机场'],
+  ['神武門', '故宫神武门'], ['午門', '故宫博物院午门'], ['天安門', '天安门广场'], ['國家博物館', '中国国家博物馆'],
+  ['景山', '景山公园'], ['王府井', '王府井步行街'], ['大柵欄', '大栅栏步行街'], ['前門', '前门大街'],
+  ['慕田峪', '慕田峪长城'], ['14號敵樓', '慕田峪长城'], ['南山滑雪', '北京南山滑雪场'],
+  ['頤和園', '颐和园'], ['圓明園', '圆明园遗址公园'], ['天壇', '天坛公园'], ['雍和宮', '雍和宫'],
+  ['國子監', '国子监街'], ['五道營', '五道营胡同'], ['什剎海', '什刹海'], ['後海', '后海公园'],
+];
+const place = t => (PLACES.find(([k]) => t.includes(k)) || [])[1];
+const amap = q => {
+  const a = el('a', 'amap', '高德地圖'); a.target = '_blank'; a.rel = 'noopener';
+  a.href = 'https://uri.amap.com/search?' + new URLSearchParams({ keyword: q, city: '110000', callnative: 1 });
+  a.setAttribute('aria-label', '高德地圖：' + q); return a;
+};
+const HARD = '【硬時間】';
+const isStop = r => !!((r[2] || '').trim() || (r[3] || '').trim() || /\d|【|晚上|早上|中午|下午|傍晚/.test(r[0]));
+// 「【備選滑雪】07:30」→ 屬於備選方案；沒標的列屬於主方案
+function parseStop(r) {
+  const m = r[0].match(/^【([^】]+)】\s*(.*)$/), tag = m ? m[1] : '';
+  const alt = tag.startsWith('備選');
+  return { alt, tag, badge: alt ? '' : tag, time: m ? m[2] : r[0], where: r[1] || '', stay: r[2] || '', note: r[3] || '' };
+}
+
+function dayView(sheets) {
+  const md = `${new Date().getMonth() + 1}/${new Date().getDate()}`;
+  return sheets.map((sh, i) => {
+    const d = {}, order = [], stops = [];
+    let inTL = false;
+    trim(sh.rows).forEach(r => {
+      if (r[0].startsWith('出發') && r[1] === '去哪裡') return inTL = true;
+      if (inTL && isStop(r)) return stops.push(parseStop(r));
+      inTL = false;
+      const k = r[0].trim(); d[k] = r[1] || ''; order.push(k);
+    });
+    const date = d['日期'] || sh.name, isToday = date.startsWith(md + ' ');
+
+    const s = el('section', isToday ? 'today' : '', el('h2', '', date),
+      el('div', 'stay', [d['住宿'], d['人數']].filter(Boolean).join('・')));
+    s.id = 'd' + i;
+    const alts = stops.filter(x => x.alt);
+    const body = el('div');
+    const draw = alt => {
+      const shown = stops.filter(x => x.alt === alt);
+      const tl = el('ol', 'tl', ...shown.map(x => {
+        const hard = [x.time, x.stay, x.note].some(t => t.includes(HARD));
+        const clean = t => t.replaceAll(HARD, '').replace(/^[；\n]|；$/g, '').trim();
+        const head = el('div', 'where', x.where);
+        if (hard) head.append(el('span', 'badge hard', '硬時間'));
+        if (x.badge) head.append(el('span', 'badge', x.badge));
+        const b = el('div', 'body', head);
+        if (clean(x.stay) && clean(x.stay) !== '—') b.append(el('div', 'dur', clean(x.stay)));
+        if (clean(x.note)) b.append(el('div', 'tip', ...linkify(clean(x.note))));
+        const q = place(x.where); if (q) b.append(amap(q));
+        return el('li', '', el('time', '', clean(x.time)), b);
+      }));
+      body.replaceChildren(...(stops.length ? [tl] : []));
+    };
+    if (alts.length) {
+      const bar = el('div', 'vers', ...[[false, '主方案'], [true, alts[0].tag]].map(([v, label]) => {
+        const b = el('button', '', label); b.type = 'button';
+        b.onclick = () => { bar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw(v); };
+        return b;
+      }));
+      bar.firstChild.classList.add('on');
+      s.append(bar);
+    }
+    draw(false);
+    s.append(body);
+
+    const dl = el('dl');
+    order.filter(k => !DAY_SKIP.includes(k) && d[k]).forEach(k =>
+      dl.append(el('dt', '', k), el('dd', '', ...linkify(d[k].replace(/^\S+：\n/, '')))));
+    s.append(dl);
+    return s;
+  });
+}
+
+// 通用分頁：表頭列（第一格是 項目／日期／兩人）之後每列一張卡「表頭：值」；表頭前一列＝區塊標題；其餘是說明
+const isHead = r => !!r && /^(項目|日期|兩人)$/.test(r[0].trim());
+function sheetView(sh) {
+  const s = el('section'); let head = null, list = null;
+  // 總覽的多欄格子和每日分頁重複，只留單格列（註、機票資訊、待辦）
+  const rows = trim(sh.rows).filter(r => sh.name !== '總覽' || r.filter(c => c.trim()).length === 1);
+  rows.forEach((r, i) => {
+    const cells = r.filter(c => c.trim());
+    if (isHead(r)) {
+      head = r; list = el('div', 'cards'); s.append(list);
+    } else if (isHead(rows[i + 1])) {
+      head = null;
+      s.append(el('h3', '', cells[0]), ...cells.slice(1).map(c => el('p', 'note', ...linkify(c))));
+    } else if (head) {
+      if (cells.some(c => c.startsWith('例：'))) return list.append(el('p', 'note', '尚無記錄'));
+      const kv = el('dl', 'kv');
+      r.forEach((c, j) => { if (j && c.trim()) kv.append(el('dt', '', (head[j] || '').trim()), el('dd', '', ...linkify(c))); });
+      list.append(el('div', /總計|合計|淨補|損失/.test(r[0]) ? 'card total' : 'card', el('div', 'ttl', r[0] || cells[0]), kv));
+    } else {
+      const t = cells.join('\n');
+      s.append(t.length < 30 && !t.startsWith('•') ? el('h3', '', t) : el('p', 'note', ...linkify(t)));
+    }
+  });
+  return [s];
+}
+
+function render() {
+  const sheets = data.sheets.filter(s => !HIDE.includes(s.name));
+  const days = sheets.filter(s => DAY.test(s.name));
+  tabs = [{ id: 'days', label: '行程', view: () => dayView(days), days }]
+    .concat(sheets.filter(s => !DAY.test(s.name)).map((s, i) => ({ id: 's' + i, label: s.name === '總覽' ? '待辦' : s.name.replace(/估算$/, ''), view: () => sheetView(s) })));
+  const cur = tabs.find(t => '#' + t.id === location.hash.split('/')[0]) || tabs[0];
+
+  $('tabs').replaceChildren(...tabs.map(t => { const a = el('a', t === cur ? 'on' : '', t.label); a.href = '#' + t.id; return a; }));
+  $('view').replaceChildren(...cur.view());
+  $('chips').replaceChildren(...(cur.days ? [...$('view').children].map(s => {
+    const label = s.querySelector('h2').textContent.split(' ')[0];
+    const a = el('a', s.classList.contains('today') ? 'today' : '', label);
+    a.onclick = e => { e.preventDefault(); s.scrollIntoView({ behavior: 'smooth' }); };
+    a.href = '#'; return a;
+  }) : []));
+  if (cur.days) document.querySelector('section.today')?.scrollIntoView(); else scrollTo(0, 0);
+}
+addEventListener('hashchange', () => data && render());
+
+function show(d, note) {
+  data = d; render();
+  $('status').textContent = `${note}・資料更新於 ${new Date(d.updated).toLocaleString()}`;
+}
+
+// ponytail: 快取最後一份資料，在中國連不上 Google 時也能看
+const cached = localStorage.getItem('beijing1');
+if (cached) show(JSON.parse(cached), '離線資料');
+navigator.serviceWorker?.register('sw.js').catch(() => {});
+fetch(API, { signal: AbortSignal.timeout(30000) }).then(r => r.json()).then(d => {
+  localStorage.setItem('beijing1', JSON.stringify(d));
+  show(d, '最新');
+}).catch(() => { $('status').textContent = cached ? '連不上試算表，顯示上次資料' : '載入失敗，請稍後再試'; });
+</script>
+</body>
+</html>
